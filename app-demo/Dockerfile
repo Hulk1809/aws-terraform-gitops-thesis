@@ -1,4 +1,6 @@
-FROM nginx:stable-alpine-slim@sha256:e2355aa95529a7999dad94ddcb45a8768abf6fb0b204c93b1a3ffce477d7b893
+FROM nginx:stable-alpine-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900
+
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client libcrypto3 libssl3
 
 ARG GIT_COMMIT_SHA="unknown"
 
