@@ -47,7 +47,10 @@ CI giữ nguyên sáu required checks cũ, thêm `Validate environments/prod` v�
 6. Sau khi apply thành công, đặt `AWS_DRIFT_ENABLED=true` để bật kiểm tra drift. Workflow dùng image tag trong state, không tự đổi phiên bản app. `auto_reconcile=true` chỉ áp dụng khi chạy thủ công trên `main`.
 7. Chụp minh chứng rồi đặt `AWS_DRIFT_ENABLED=false`. Chọn action `destroy`, nhập `DESTROY`. Thao tác xóa vĩnh viễn tài nguyên prod và image ECR; không chạy destroy bootstrap. Kiểm tra EC2/EBS/IPv4 sau đó.
 
-`AWS_AUTO_DEPLOY=true` bật tự động triển khai sau thay đổi hạ tầng/app trên `main`. Chỉ bật sau nghiệm thu AWS. CD và drift cùng concurrency `terraform-prod`; native S3 lock vẫn bảo vệ khi chạy Terraform ngoài Actions.
+- **Khi bật `AWS_AUTO_DEPLOY=true`** (chỉ bật sau khi nghiệm thu AWS): chỉ cần merge PR vào `main` (sửa `app-demo/`, `modules/`, hoặc `environments/prod/`), GitHub Actions tự động:
+  1. Tạo ECR (nếu chưa có), build Docker image theo đúng commit SHA → quét Trivy → push tag `v-<SHA>` lên ECR.
+  2. Chạy `terraform apply` cập nhật hạ tầng và thay EC2 mới để chạy bản web mới nhất (có vài phút gián đoạn trong lúc máy mới khởi động).
+- CD và drift dùng chung concurrency `terraform-prod`; native S3 lock vẫn bảo vệ khi chạy Terraform ngoài Actions.
 
 FinOps tĩnh chặn instance khác `t3.micro`, root disk khác 8 GiB, replica và các resource trả phí ngoài phạm vi. Khi có API key, thêm ngưỡng **$20/tháng giá niêm yết**, không trừ credit/Free Tier. Đây là ngưỡng lab đã ghi trong `tests/finops.py`, không phải ước tính hóa đơn thực. Fork PR không nhận secret nên không có Infracost comment.
 

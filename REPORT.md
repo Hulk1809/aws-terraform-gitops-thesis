@@ -54,7 +54,7 @@ Static gate giới hạn loại/số EC2, ổ đĩa và dịch vụ ngoài scope
 
 ### 3.4. CI/CD và quản trị
 
-PR chạy format, validate từng module và prod, Checkov, Docker build/HTTP/Git SHA, Trivy và FinOps. Main được bảo vệ bởi required checks. Merge tích hợp giữ contribution của các nhánh thành viên. Auto-deploy có gate mặc định false; plan thủ công không apply. Destroy yêu cầu xác nhận DESTROY, giới hạn thư mục prod. Bootstrap giữ riêng để không mất backend/OIDC.
+PR chạy format, validate từng module và prod, Checkov, Docker build/HTTP/Git SHA, Trivy và FinOps. Main được bảo vệ bởi required checks. Merge tích hợp giữ contribution của các nhánh thành viên. Auto-deploy có gate mặc định `false`; khi bật `AWS_AUTO_DEPLOY=true`, merge PR sửa `app-demo/`, `modules/` hoặc `environments/prod/` vào `main` sẽ tự động build/quét Trivy/push image theo commit SHA và chạy `terraform apply` cập nhật hạ tầng hoặc thay EC2 chạy bản web mới. Plan thủ công không apply. Destroy yêu cầu xác nhận `DESTROY`, giới hạn thư mục `prod`. Bootstrap giữ riêng để không mất backend/OIDC.
 
 ### 3.5. Drift và self-healing
 
